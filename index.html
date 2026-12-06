@@ -620,7 +620,7 @@ html[data-theme="dark"] #motiRightTab{ border-color:#7A0018; }
 <button type="button" class="sec" onclick="switchView('home')">← Kembali ke Dashboard (HOME)</button></div>
 </div>
 
-<!-- ================= RADIO HEALTH ================= --> <div class="wrap" id="viewRadio" style="display:none"> <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8.5 6.5a5 5 0 0 1 7 0"/><path d="M5.5 9.5a9 9 0 0 1 13 0"/><path d="M2.5 12.5a13 13 0 0 1 19 0"/><circle cx="12" cy="18" r="2"/></svg></span>RADIO HEALTH</h2><p class="small">Ping ke IP Address dari sheet <b>RADIO IP</b> (tab <b>RADIO IP</b> di spreadsheet yang sama, kolom: Site ID, NE Name, IP Address, iPasoLink Type).<br><b>Online</b> = perangkat merespons — termasuk bila port web-nya menolak koneksi (artinya perangkatnya hidup). <b>Timeout</b> = tidak ada respons sama sekali dalam 5 detik. Ping dicek lewat port web perangkat (HTTP) — browser tidak bisa kirim ICMP ping.</p> <div class="maps-filter-row"><input id="radioSearch" placeholder="Cari Site ID / NE Name / IP / iPasoLink Type…" oninput="renderRadio()"><button type="button" id="radioPingAllBtn" onclick="radioStartPing()">Ping All</button><button type="button" class="sec" id="radioStopBtn" onclick="radioStopPing()" disabled>Stop Ping</button></div> <p class="small" id="radioStats">Belum ada data.</p> <div style="overflow:auto"><table><thead><tr><th>Site ID</th><th>NE Name</th><th>IP Address</th><th>iPasoLink Type</th><th>Hasil Ping</th><th></th></tr></thead><tbody id="radioBody"></tbody></table></div> <p class="small" id="radioNote"></p></div> <div class="card" style="text-align:left"><button type="button" class="sec" onclick="switchView('home')">← Kembali ke Dashboard (HOME)</button></div> </div> <!-- ================= PRIO SUMMARY ================= -->
+<!-- ================= RADIO HEALTH ================= --> <div class="wrap" id="viewRadio" style="display:none"> <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3"/><path d="M8.5 6.5a5 5 0 0 1 7 0"/><path d="M5.5 9.5a9 9 0 0 1 13 0"/><path d="M2.5 12.5a13 13 0 0 1 19 0"/><circle cx="12" cy="18" r="2"/></svg></span>RADIO HEALTH</h2><p class="small">Ping ke IP Address dari sheet <b>RADIOIP</b> (tab <b>RADIOIP</b> di spreadsheet yang sama, kolom: Site ID, NE Name, IP Address, iPasoLink Type).<br><b>Online</b> = perangkat merespons — termasuk bila port web-nya menolak koneksi (artinya perangkatnya hidup). <b>Timeout</b> = tidak ada respons sama sekali dalam 5 detik. Ping dicek lewat port web perangkat (HTTP) — browser tidak bisa kirim ICMP ping.</p> <div class="maps-filter-row"><input id="radioSearch" placeholder="Cari Site ID / NE Name / IP / iPasoLink Type…" oninput="renderRadio()"><button type="button" id="radioPingAllBtn" onclick="radioStartPing()">Ping All</button><button type="button" class="sec" id="radioStopBtn" onclick="radioStopPing()" disabled>Stop Ping</button></div> <p class="small" id="radioStats">Belum ada data.</p> <div style="overflow:auto"><table><thead><tr><th>Site ID</th><th>NE Name</th><th>IP Address</th><th>iPasoLink Type</th><th>Hasil Ping</th><th></th></tr></thead><tbody id="radioBody"></tbody></table></div> <p class="small" id="radioNote"></p></div> <div class="card" style="text-align:left"><button type="button" class="sec" onclick="switchView('home')">← Kembali ke Dashboard (HOME)</button></div> </div> <!-- ================= PRIO SUMMARY ================= -->
 <div class="wrap" id="viewPrio" style="display:none">
 <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r="0.6" fill="currentColor" stroke="none"/></svg></span>PRIO SUMMARY</h2>
 
@@ -1194,9 +1194,9 @@ async function loadLive(){
   }catch(e){ errs.push("SITELIST: "+e.message); SITELIST=SNAP_SITELIST.map(r=>({id:r[0],name:r[1],cls:r[2],kab:r[3],bcp:normBCP(r[4]||""),bcpRaw:r[4]||""})); SNAP_SITELIST.forEach(r=>RAW.SITELIST[r[0]]={"Site ID":r[0],"Site Name":r[1],"Class":r[2],"Kabupaten":r[3],"BCP":r[4]||""}); }
   // ---- SITEMAP (opsional, gagal tidak masalah) ----
   try{ let smTxt=await fetchCSV(gviz("SITEMAP")); assertCSV(smTxt,"SITEMAP"); let smRows=parseCSV(smTxt); let smHead=smRows[0].map(x=>String(x).trim()); let smLow=h=>String(h||"").trim().toLowerCase(); let smId=smHead.findIndex(h=>smLow(h).includes("site id")); if(smId<0) smId=0; RAW.SITEMAP={}; smRows.slice(1).forEach(r=>{ if(!r[smId]||!String(r[smId]).trim()) return; let o={}; smHead.forEach((h,i)=>o[h]=r[i]||""); RAW.SITEMAP[String(r[smId]).trim()]=o; }); }catch(_sme){ RAW.SITEMAP={}; }
-  // ---- RADIO IP (opsional, gagal tidak masalah) ----
+  // ---- RADIOIP (opsional, gagal tidak masalah) ----
   try{
-    let rTxt=await fetchCSV(gviz("RADIO IP")); assertCSV(rTxt,"RADIO IP");
+    let rTxt=await fetchCSV(gviz("RADIOIP")); assertCSV(rTxt,"RADIOIP");
     let rRows=parseCSV(rTxt); let rHead=rRows[0].map(x=>String(x).trim());
     let rNorm=h=>String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");
     let rSite=rHead.findIndex(h=>rNorm(h).includes("siteid")); if(rSite<0) rSite=0;
@@ -2922,7 +2922,7 @@ document.addEventListener("DOMContentLoaded",()=>{ initTheme(); initViewMode(); 
 
 
 <script>
-/* ===== RADIO HEALTH — ping IP dari sheet RADIO IP =====
+/* ===== RADIO HEALTH — ping IP dari sheet RADIOIP =====
    Browser tidak bisa kirim ICMP ping. Yang dipakai: request gambar
    ke http://IP/favicon.ico — load ATAU error sebelum timeout artinya
    perangkat merespons (koneksi ditolak pun = perangkat hidup).
@@ -2952,7 +2952,7 @@ function radioRefreshCells(){
 }
 function radioUpdateStats(){
   let el=document.getElementById("radioStats"); if(!el) return;
-  if(!RADIO_ROWS.length){ el.textContent="Sheet RADIO IP belum ada / kosong — tambahkan tab RADIO IP (Site ID, NE Name, IP Address, iPasoLink Type) di spreadsheet yang sama, lalu muat ulang."; return; }
+  if(!RADIO_ROWS.length){ el.textContent="Sheet RADIOIP belum ada / kosong — tambahkan tab RADIOIP (Site ID, NE Name, IP Address, iPasoLink Type) di spreadsheet yang sama, lalu muat ulang."; return; }
   let ok=0, to=0, done=0;
   RADIO_ROWS.forEach(r=>{ let s=radioRes[radioKey(r)]; if(!s) return; done++; if(s.st==="ok") ok++; else if(s.st==="timeout") to++; });
   el.textContent="Total: "+RADIO_ROWS.length+" baris • Sudah dicek: "+done+" • Online: "+ok+" • Timeout: "+to+(radioRun.active?" • Sedang ping… ("+radioRun.done+"/"+radioRun.total+")":"");
