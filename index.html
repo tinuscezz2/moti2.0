@@ -332,6 +332,15 @@ html[data-theme="dark"] .rank-podium .pod{background:#1E222B;border-color:#2A304
 html[data-theme="dark"] .rank-table th{background:#1E222B}
 html[data-theme="dark"] .rank-table tr:hover td{background:#262C3A}
 .rank-filter-row{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.rank-cluster-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.rank-cluster-total{width:100%;font-size:12px;color:#64748B}
+.rank-cluster-chip{border:1px solid #E5E7EB;background:#fff;border-radius:10px;padding:7px 10px;min-width:130px;flex:1 1 130px;max-width:220px}
+.rank-cluster-chip b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rank-cluster-chip .cnt{font-size:16px;font-weight:900;color:#C00018;line-height:1.2}
+.rank-cluster-chip .cbar{height:5px;background:#E9ECEF;border-radius:999px;overflow:hidden;margin-top:4px}
+.rank-cluster-chip .cbar i{display:block;height:100%;background:linear-gradient(90deg,#E30613,#FF7A00);border-radius:999px}
+html[data-theme="dark"] .rank-cluster-chip{background:#1E222B;border-color:#2A3040}
+html[data-theme="dark"] .rank-cluster-chip .cbar{background:#2A3040}
 .rank-filter-row .rank-search{flex:1;width:auto;margin:0}
 .rank-role-select{flex:none;width:190px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;font-size:13px;background:#fff;cursor:pointer;font-weight:700}
 .rank-search{width:100%;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;font-size:13px;margin:8px 0}
@@ -638,6 +647,7 @@ html[data-theme="dark"] #radioLock input[type="password"]{background:#1E222B;bor
 </div>
 <!-- ================= RANK TEAM ================= -->
 <div class="wrap" id="viewRankTeam" style="display:none">
+<div class="card" id="rankClusterCard"><h3 style="margin:0">MINI CLUSTER</h3><p class="small" style="margin:4px 0 0;color:#64748B">Pembagian site teraudit per kabupaten (mini cluster) — sheet tidak punya kolom Cluster, jadi dikelompokkan per Kabupaten. Mengikuti filter tanggal, nama, dan role Rank Team yang aktif.</p><div id="rankClusterStrip" class="rank-cluster-strip"></div></div>
 <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v3"/><path d="M10 16h4v4h-4Z"/></svg></span>RANK TEAM</h2><div class="rank-filter-row"><input id="rankSearch" class="rank-search" placeholder="Cari nama auditor…" oninput="renderRankTeam()"><select id="rankRoleFilter" class="rank-role-select" onchange="renderRankTeam()"><option value="">Semua Role</option><option value="__NONE__">Tanpa Role</option></select></div>
 <div id="rankPodium" class="rank-podium"></div>
 <h3 style="margin:14px 0 6px">Grafik (Top 10)</h3>
@@ -1177,11 +1187,27 @@ function showRankDetail(name){
   wrap.style.display="block";
   wrap.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
+function renderRankCluster(){
+  let el=document.getElementById("rankClusterStrip"); if(!el) return;
+  let byId=new Map(); try{ enriched().forEach(d=>byId.set(String(d.id).trim(),d)); }catch(e){}
+  let list=[]; try{ list=rankTeamFilteredList(); }catch(e){ list=[]; }
+  let seen=new Set(); let counts=new Map();
+  list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); let kab=(d&&d.kab)?String(d.kab).trim():"Tanpa Kabupaten"; counts.set(kab,(counts.get(kab)||0)+1); }); });
+  if(!counts.size){ el.innerHTML="<p class='small' style='text-align:center;padding:10px'>Belum ada data mini cluster.</p>"; return; }
+  let arr=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id-ID"));
+  let max=arr[0][1]||1; let total=[...counts.values()].reduce((a,b)=>a+b,0);
+  el.innerHTML="<div class='rank-cluster-total'>Total <b>"+total+"</b> site teraudit di <b>"+arr.length+"</b> mini cluster</div>"+arr.map(pair=>{
+    let kab=pair[0], c=pair[1]; let w=Math.round(c/max*100);
+    let esc=String(kab).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    return "<div class='rank-cluster-chip'><b title='"+esc+"'>"+esc+"</b><div class='cnt'>"+c+" site</div><div class='cbar'><i style='width:"+w+"%'></i></div></div>";
+  }).join("");
+}
 function renderRankTeam(){
   let chart=document.getElementById("rankChart"), pod=document.getElementById("rankPodium"), body=document.getElementById("rankBody");
   if(!body) return;
   try{ renderRankDailyChart(); }catch(e){}
   try{ buildRankRoleOptions(); }catch(e){}
+  try{ renderRankCluster(); }catch(e){}
   let list=rankTeamFilteredList();
   let mode=window._rankMode||"MOTI";
   if(!list.length){
