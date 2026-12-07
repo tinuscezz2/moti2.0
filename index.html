@@ -349,16 +349,20 @@ html[data-theme="dark"] .rank-cluster-pic-lab{color:#94A3B8}
 .team-map-legend-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .team-map-legend-box{border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px;background:#F8FAFC}
 .team-map-legend-title{font-size:11px;font-weight:800;letter-spacing:.06em;color:#64748B;margin-bottom:6px}
-.team-map-legend{display:flex;gap:8px 16px;flex-wrap:wrap;font-size:12px;margin:0}
-.team-map-legend span{display:flex;align-items:center;gap:6px}
+.team-map-legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;font-size:12px;margin:0}
+
 .team-map-legend i{width:10px;height:10px;border-radius:50%;display:inline-block;flex:none}
-.team-map-legend-item{cursor:pointer;padding:2px 6px;border-radius:999px}
-.team-map-legend-item:hover{background:#F1F5F9}
-.team-map-legend-item.active{background:#FEE2E2;font-weight:800;box-shadow:inset 0 0 0 1px #FCA5A5}
+.team-map-legend-item{display:flex;align-items:center;gap:6px;min-width:0;padding:5px 8px;border-radius:8px;background:#FFFFFF;border:1px solid #E2E8F0;cursor:pointer}
+.team-map-legend-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.team-map-legend-count{margin-left:auto;color:#64748B;font-weight:600;flex:none}
+.team-map-legend-item:hover{background:#EEF2F7;border-color:#CBD5E1}
+.team-map-legend-item.active{background:#FEF2F2;border-color:#C00018;box-shadow:0 0 0 1px #C00018;font-weight:700}
 .team-map-focus{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;padding:8px 10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:10px;font-size:12px;font-weight:700;color:#991B1B}
 .team-map-focus button{border:0;background:#C00018;color:#fff;border-radius:999px;padding:4px 10px;font:inherit;font-size:11px;cursor:pointer}
-html[data-theme="dark"] .team-map-legend-item:hover{background:#262C3A}
-html[data-theme="dark"] .team-map-legend-item.active{background:#3F1D24;box-shadow:inset 0 0 0 1px #7F1D1D}
+html[data-theme="dark"] .team-map-legend-item{background:#1E2430;border-color:#2E3646}
+html[data-theme="dark"] .team-map-legend-item:hover{background:#262C3A;border-color:#475569}
+html[data-theme="dark"] .team-map-legend-item.active{background:#3F1D24;border-color:#F87171;box-shadow:0 0 0 1px #F87171}
+html[data-theme="dark"] .team-map-legend-count{color:#94A3B8}
 html[data-theme="dark"] .team-map-focus{background:#2A1A1E;border-color:#5B2323;color:#FECACA}
 html[data-theme="dark"] #teamMap{border-color:#2A3040}
 html[data-theme="dark"] .team-map-legend-box{border-color:#2A3040;background:#151922}
@@ -673,7 +677,7 @@ html[data-theme="dark"] #radioLock input[type="password"]{background:#1E222B;bor
 </div>
 <!-- ================= RANK TEAM ================= -->
 <div class="wrap" id="viewRankTeam" style="display:none">
-<div class="card" id="teamMapCard"><div class="rank-cluster-head"><h3 style="margin:0">PETA SEBARAN TIM</h3><span class="rank-cluster-total" id="teamMapCount"></span></div><p class="small" style="margin:4px 0 0;color:#64748B">Sebaran seluruh site di sheet SITEMAP per TE. Satu pin = satu site, warna pin = TE pertama yang tercantum di site itu. Jumlah di legenda = jumlah actual di SITEMAP: semua TE / MBP yang tercantum di satu site ikut dihitung. Klik nama di legenda untuk menampilkan sebaran tim tersebut; klik lagi untuk kembali.</p><div id="teamMap"></div><div id="teamMapFocus" class="team-map-focus" style="display:none"></div><div class="team-map-legend-wrap"><div class="team-map-legend-box"><div class="team-map-legend-title">TE</div><div class="team-map-legend" id="teamMapLegendTE" onclick="teamMapLegendClick(event,'te')"></div></div><div class="team-map-legend-box"><div class="team-map-legend-title">MBP</div><div class="team-map-legend" id="teamMapLegendMBP" onclick="teamMapLegendClick(event,'mbp')"></div></div></div><p class="small" style="margin:8px 0 0;color:#64748B" id="teamMapNote">Klik pin untuk lihat detail site.</p></div>
+<div class="card" id="teamMapCard"><div class="rank-cluster-head"><h3 style="margin:0">PETA SEBARAN TIM</h3><span class="rank-cluster-total" id="teamMapCount"></span></div><p class="small" style="margin:4px 0 0;color:#64748B">Sebaran seluruh site di sheet SITEMAP per TE. Satu pin = satu site, warna pin = warna TE pertama yang tercantum di site itu (sama dengan warna titiknya di legenda). Setiap nama punya warnanya sendiri. Jumlah di legenda = jumlah actual di SITEMAP: semua TE / MBP yang tercantum di satu site ikut dihitung. Nama tersusun A–Z dalam grid. Klik nama di legenda untuk memilih tim — bisa pilih banyak; klik lagi untuk batal pilih.</p><div id="teamMap"></div><div id="teamMapFocus" class="team-map-focus" style="display:none"></div><div class="team-map-legend-wrap"><div class="team-map-legend-box"><div class="team-map-legend-title">TE</div><div class="team-map-legend" id="teamMapLegendTE" onclick="teamMapLegendClick(event,'te')"></div></div><div class="team-map-legend-box"><div class="team-map-legend-title">MBP</div><div class="team-map-legend" id="teamMapLegendMBP" onclick="teamMapLegendClick(event,'mbp')"></div></div></div><p class="small" style="margin:8px 0 0;color:#64748B" id="teamMapNote">Klik pin untuk lihat detail site.</p></div>
 <div class="card" id="rankClusterCard"><div class="rank-cluster-head"><h3 style="margin:0">MINI CLUSTER</h3><span class="rank-cluster-total" id="rankClusterTotal"></span></div><p class="small" style="margin:4px 0 0;color:#64748B">Pembagian site teraudit per mini cluster dari kolom Mini Cluster di sheet SITEMAP. Mengikuti filter tanggal, nama, dan role Rank Team yang aktif.</p><div id="rankClusterStrip" class="rank-cluster-strip"></div></div>
 <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v3"/><path d="M10 16h4v4h-4Z"/></svg></span>RANK TEAM</h2><div class="rank-filter-row"><input id="rankSearch" class="rank-search" placeholder="Cari nama auditor…" oninput="renderRankTeam()"><select id="rankRoleFilter" class="rank-role-select" onchange="renderRankTeam()"><option value="">Semua Role</option><option value="__NONE__">Tanpa Role</option></select></div>
 <div id="rankPodium" class="rank-podium"></div>
@@ -1219,15 +1223,18 @@ function teamMapColorFor(name){
   let h=0; String(name||"").split("").forEach(ch=>{ h=(h*31+ch.charCodeAt(0))>>>0; });
   return palette[h%palette.length];
 }
-let teamMapFocus=null, teamMapLegendNames={te:[],mbp:[]};
+let TEAM_MAP_PALETTE=["#E30613","#FF7A00","#2563EB","#059669","#7C3AED","#DB2777","#0891B2","#CA8A04","#DC2626","#4F46E5","#0D9488","#9333EA","#EA580C","#16A34A","#E11D48","#0284C7","#F59E0B","#10B981","#8B5CF6","#EC4899","#06B6D4","#84CC16","#F97316","#6366F1","#14B8A6","#A855F7","#EF4444","#3B82F6","#22C55E","#EAB308","#F43F5E","#0EA5E9","#D97706","#047857","#6D28D9","#BE185D","#0E7490","#65A30D","#C2410C","#4338CA","#0F766E","#7E22CE","#B91C1C","#1D4ED8","#15803D","#A16207","#9F1239","#0369A1"];
+let teamMapFocus=[], teamMapLegendNames={te:[],mbp:[]};
 function teamMapLegendClick(e,kind){
   let item=e.target.closest(".team-map-legend-item"); if(!item) return;
   let name=teamMapLegendNames[kind][+item.dataset.idx]; if(name==null) return;
-  if(teamMapFocus && teamMapFocus.kind===kind && teamMapFocus.name===name) teamMapFocus=null;
-  else teamMapFocus={kind:kind,name:name};
+  let key=String(name).toLowerCase();
+  let ix=teamMapFocus.findIndex(f=>f.kind===kind&&f.key===key);
+  if(ix>=0) teamMapFocus.splice(ix,1);
+  else teamMapFocus.push({kind:kind,key:key,name:name});
   renderTeamMap();
 }
-function teamMapClearFocus(){ teamMapFocus=null; renderTeamMap(); }
+function teamMapClearFocus(){ teamMapFocus.length=0; renderTeamMap(); }
 function renderTeamMap(){
   let mapEl=document.getElementById("teamMap"); if(!mapEl) return;
   let countEl=document.getElementById("teamMapCount"), legendTEEl=document.getElementById("teamMapLegendTE"), legendMBPEl=document.getElementById("teamMapLegendMBP"), noteEl=document.getElementById("teamMapNote"), focusEl=document.getElementById("teamMapFocus");
@@ -1236,29 +1243,34 @@ function renderTeamMap(){
   let teOf=d=>{ let t=(d.te||[]).map(x=>String(x).trim()).filter(Boolean); return t.length?t[0]:"Tanpa TE"; };
   let teNamesOf=d=>{ let t=(d.te||[]).map(x=>String(x).trim()).filter(Boolean); return t.length?t:["Tanpa TE"]; };
   let mbpNamesOf=d=>{ let m=(d.mbp||[]).map(x=>String(x).trim()).filter(Boolean); return m.length?m:["Tanpa MBP"]; };
-  let focusMatch=d=>{ if(!teamMapFocus) return true; let key=String(teamMapFocus.name).toLowerCase(); if(teamMapFocus.kind==="te") return teNamesOf(d).some(n=>n.toLowerCase()===key); return mbpNamesOf(d).some(n=>n.toLowerCase()===key); };
-  if(teamMapFocus && !sites.some(focusMatch)) teamMapFocus=null;
-  let dispSites=teamMapFocus?sites.filter(focusMatch):sites;
+  let matchOne=(d,f)=> f.kind==="te"?teNamesOf(d).some(n=>n.toLowerCase()===f.key):mbpNamesOf(d).some(n=>n.toLowerCase()===f.key);
+  if(teamMapFocus.length) teamMapFocus=teamMapFocus.filter(f=>sites.some(d=>matchOne(d,f)));
+  let focusMatch=d=>{ if(!teamMapFocus.length) return true; return teamMapFocus.some(f=>matchOne(d,f)); };
+  let dispSites=teamMapFocus.length?sites.filter(focusMatch):sites;
   let byTe=new Map(), teDisp=new Map();
   sites.forEach(d=>{ teNamesOf(d).forEach(n=>{ let k=n.toLowerCase(); if(!teDisp.has(k)) teDisp.set(k,n); byTe.set(k,(byTe.get(k)||0)+1); }); });
   let byMbp=new Map(), mbpDisp=new Map();
   sites.forEach(d=>{ mbpNamesOf(d).forEach(n=>{ let k=n.toLowerCase(); if(!mbpDisp.has(k)) mbpDisp.set(k,n); byMbp.set(k,(byMbp.get(k)||0)+1); }); });
-  if(countEl) countEl.textContent=teamMapFocus?dispSites.length+" site • Sebaran "+(teamMapFocus.kind==="te"?"TE":"MBP")+": "+teamMapFocus.name:(sites.length?sites.length+" site terpetakan • "+byTe.size+" TE • "+byMbp.size+" MBP":"");
-  if(focusEl){ if(teamMapFocus){ focusEl.style.display="flex"; focusEl.innerHTML="Menampilkan sebaran "+(teamMapFocus.kind==="te"?"TE":"MBP")+": <b>"+escQ(teamMapFocus.name)+"</b> — "+dispSites.length+" site <button type='button' onclick='teamMapClearFocus()'>✕ Tampilkan semua</button>"; } else { focusEl.style.display="none"; focusEl.innerHTML=""; } }
-  let teEntries=[...byTe.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id-ID"));
+  let colorKeys=[...new Set([...byTe.keys(),...byMbp.keys()])].sort((a,b)=>a.localeCompare(b,"id-ID"));
+  let teamMapColorMap=new Map();
+  colorKeys.forEach((k,i)=>{ teamMapColorMap.set(k,TEAM_MAP_PALETTE[i%TEAM_MAP_PALETTE.length]); });
+  if(countEl) countEl.textContent=teamMapFocus.length===1?dispSites.length+" site • Sebaran "+(teamMapFocus[0].kind==="te"?"TE":"MBP")+": "+teamMapFocus[0].name:(teamMapFocus.length>1?dispSites.length+" site • "+teamMapFocus.length+" tim terpilih":(sites.length?sites.length+" site terpetakan • "+byTe.size+" TE • "+byMbp.size+" MBP":""));
+  if(focusEl){ if(teamMapFocus.length){ let selNames=teamMapFocus.map(f=>f.name); let label=selNames.length<=5?selNames.join(", "):selNames.slice(0,5).join(", ")+" +"+(selNames.length-5)+" lagi"; focusEl.style.display="flex"; focusEl.innerHTML="Menampilkan sebaran "+teamMapFocus.length+" tim: <b>"+escQ(label)+"</b> — "+dispSites.length+" site <button type='button' onclick='teamMapClearFocus()'>✕ Tampilkan semua</button>"; } else { focusEl.style.display="none"; focusEl.innerHTML=""; } }
+  let teEntries=[...byTe.entries()].sort((a,b)=>a[0].localeCompare(b[0],"id-ID"));
   teamMapLegendNames.te=teEntries.map(pr=>teDisp.get(pr[0])||pr[0]);
   if(legendTEEl) legendTEEl.innerHTML=teEntries.map((pair,idx)=>{
     let disp=teDisp.get(pair[0])||pair[0];
-    let c=teamMapColorFor(disp);
-    let act=teamMapFocus&&teamMapFocus.kind==="te"&&String(teamMapFocus.name).toLowerCase()===pair[0];
-    return "<span class='team-map-legend-item"+(act?" active":"")+"' data-idx='"+idx+"' title='Klik untuk sebaran "+escQ(disp)+" — "+pair[1]+" site'><i style='background:"+c+"'></i>"+escQ(disp)+" ("+pair[1]+")</span>";
+    let c=teamMapColorMap.get(pair[0])||teamMapColorFor(disp);
+    let act=teamMapFocus.some(f=>f.kind==="te"&&f.key===pair[0]);
+    return "<span class='team-map-legend-item"+(act?" active":"")+"' data-idx='"+idx+"' title='Klik untuk pilih / batal pilih "+escQ(disp)+" — "+pair[1]+" site'><i style='background:"+c+"'></i><span class='team-map-legend-name'>"+escQ(disp)+"</span><span class='team-map-legend-count'>("+pair[1]+")</span></span>";
   }).join("");
-  let mbpEntries=[...byMbp.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id-ID"));
+  let mbpEntries=[...byMbp.entries()].sort((a,b)=>a[0].localeCompare(b[0],"id-ID"));
   teamMapLegendNames.mbp=mbpEntries.map(pr=>mbpDisp.get(pr[0])||pr[0]);
   if(legendMBPEl) legendMBPEl.innerHTML=mbpEntries.map((pair,idx)=>{
     let disp=mbpDisp.get(pair[0])||pair[0];
-    let act=teamMapFocus&&teamMapFocus.kind==="mbp"&&String(teamMapFocus.name).toLowerCase()===pair[0];
-    return "<span class='team-map-legend-item"+(act?" active":"")+"' data-idx='"+idx+"' title='Klik untuk sebaran MBP: "+escQ(disp)+" — "+pair[1]+" site'><i style='background:#94A3B8'></i>"+escQ(disp)+" ("+pair[1]+")</span>";
+    let c=teamMapColorMap.get(pair[0])||"#94A3B8";
+    let act=teamMapFocus.some(f=>f.kind==="mbp"&&f.key===pair[0]);
+    return "<span class='team-map-legend-item"+(act?" active":"")+"' data-idx='"+idx+"' title='Klik untuk pilih / batal pilih MBP: "+escQ(disp)+" — "+pair[1]+" site'><i style='background:"+c+"'></i><span class='team-map-legend-name'>"+escQ(disp)+"</span><span class='team-map-legend-count'>("+pair[1]+")</span></span>";
   }).join("");
   ensureLeaflet().then(()=>{
     try{
@@ -1268,7 +1280,7 @@ function renderTeamMap(){
       let bounds=[], approx=0;
       dispSites.forEach(d=>{
         let c=mapsCoordForSite(d); if(!c.exact) approx++;
-        let teRaw=teOf(d), te=teDisp.get(teRaw.toLowerCase())||teRaw, col=teamMapColorFor(te);
+        let teRaw=teOf(d), te=teDisp.get(teRaw.toLowerCase())||teRaw, col=teamMapColorMap.get(teRaw.toLowerCase())||teamMapColorFor(te);
         let teAll=teNamesOf(d).join(", ");
         let mbp=(d.mbp||[]).map(x=>String(x).trim()).filter(Boolean).join(", ")||"Tanpa MBP";
         let popup="<b>"+escQ(d.id)+" — "+escQ(d.name||"")+"</b><br>Kabupaten: "+escQ(d.kab||"—")+"<br>Mini Cluster: "+escQ(d.mc||"—")+"<br>TE: "+escQ(teAll)+"<br>MBP: "+escQ(mbp)+"<br>Status: "+(d.audit?"Teraudit":"Belum Audit")+(c.exact?"":"<br><i>Pin per Kabupaten (approx)</i>");
