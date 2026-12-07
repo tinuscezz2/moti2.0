@@ -1197,23 +1197,26 @@ function showRankDetail(name){
 function renderRankCluster(){
   let el=document.getElementById("rankClusterStrip"); if(!el) return;
   let totalEl=document.getElementById("rankClusterTotal");
-  let byId=new Map(); try{ enriched().forEach(d=>byId.set(String(d.id).trim(),d)); }catch(e){}
+  let byId=new Map(); let totalsMc=new Map(); let totalsKab=new Map();
+  try{ enriched().forEach(d=>{ byId.set(String(d.id).trim(),d); let mc=(d.mc)?String(d.mc).trim():""; if(mc) totalsMc.set(mc,(totalsMc.get(mc)||0)+1); let kab=(d.kab)?String(d.kab).trim():""; if(kab) totalsKab.set(kab,(totalsKab.get(kab)||0)+1); }); }catch(e){}
   let list=[]; try{ list=rankTeamFilteredList(); }catch(e){ list=[]; }
   let seen=new Set(); let counts=new Map(); let countsKab=new Map();
   let addTo=(map,key,d)=>{ if(!key) return; let g=map.get(key); if(!g){ g={count:0,te:new Set(),mbp:new Set()}; map.set(key,g); } g.count++; (d.te||[]).forEach(n=>{ let t=String(n).trim(); if(t) g.te.add(t); }); (d.mbp||[]).forEach(n=>{ let t=String(n).trim(); if(t) g.mbp.add(t); }); };
   list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); if(!d) return; addTo(counts,(d.mc)?String(d.mc).trim():"",d); addTo(countsKab,(d.kab)?String(d.kab).trim():"",d); }); });
-  if(!counts.size) counts=countsKab;
+  let totals=totalsMc;
+  if(!counts.size){ counts=countsKab; totals=totalsKab; }
   if(!counts.size){ el.innerHTML="<p class='small' style='text-align:center;padding:10px'>Belum ada data mini cluster.</p>"; if(totalEl) totalEl.textContent=""; return; }
   let arr=[...counts.entries()].sort((a,b)=>b[1].count-a[1].count||a[0].localeCompare(b[0],"id-ID"));
-  let max=arr[0][1].count||1; let total=arr.reduce((a,p)=>a+p[1].count,0);
+  let total=arr.reduce((a,p)=>a+p[1].count,0);
   if(totalEl) totalEl.textContent=total+" site teraudit • "+arr.length+" mini cluster";
   let escQ=v=>String(v).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   el.innerHTML=arr.map(pair=>{
-    let mc=pair[0], g=pair[1], c=g.count; let w=Math.round(c/max*100);
+    let mc=pair[0], g=pair[1], c=g.count; let tot=totals.get(mc)||c; let w=tot?Math.round(c/tot*100):0;
+    let label="teraudit "+c+" dari total "+tot+" site";
     let esc=escQ(mc);
     let te=[...g.te].sort((a,b)=>a.localeCompare(b,"id-ID")); let mbp=[...g.mbp].sort((a,b)=>a.localeCompare(b,"id-ID"));
     let teTxt=te.length?escQ(te.join(", ")):"—"; let mbpTxt=mbp.length?escQ(mbp.join(", ")):"—";
-    return "<div class='rank-cluster-chip'><b title='"+esc+" ("+c+")'>"+esc+" ("+c+")</b><div class='rank-cluster-pic' title='TE: "+teTxt+"'><span class='rank-cluster-pic-lab'>TE:</span> "+teTxt+"</div><div class='rank-cluster-pic' title='MBP: "+mbpTxt+"'><span class='rank-cluster-pic-lab'>MBP:</span> "+mbpTxt+"</div><div class='cbar'><i style='width:"+w+"%'></i></div></div>";
+    return "<div class='rank-cluster-chip'><b title='"+esc+" ("+label+")'>"+esc+" ("+label+")</b><div class='rank-cluster-pic' title='TE: "+teTxt+"'><span class='rank-cluster-pic-lab'>TE:</span> "+teTxt+"</div><div class='rank-cluster-pic' title='MBP: "+mbpTxt+"'><span class='rank-cluster-pic-lab'>MBP:</span> "+mbpTxt+"</div><div class='cbar'><i style='width:"+w+"%'></i></div></div>";
   }).join("");
 }
 function renderRankTeam(){
