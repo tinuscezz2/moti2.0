@@ -1212,7 +1212,7 @@ function renderRankCluster(){
   let escQ=v=>String(v).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   el.innerHTML=arr.map(pair=>{
     let mc=pair[0], g=pair[1], c=g.count; let tot=totals.get(mc)||c; let w=tot?Math.round(c/tot*100):0;
-    let label="teraudit "+c+" dari total "+tot+" site";
+    let label="teraudit "+c+"/"+tot;
     let esc=escQ(mc);
     let te=[...g.te].sort((a,b)=>a.localeCompare(b,"id-ID")); let mbp=[...g.mbp].sort((a,b)=>a.localeCompare(b,"id-ID"));
     let teTxt=te.length?escQ(te.join(", ")):"—"; let mbpTxt=mbp.length?escQ(mbp.join(", ")):"—";
