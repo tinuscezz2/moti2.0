@@ -505,26 +505,26 @@ html[data-theme="dark"] #motiRightTab{ border-color:#7A0018; }
 
 <style>
 /* ===== RADIO HEALTH — card view, 5 card sebaris ===== */
-.radio-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
-.radio-card{border:1px solid #E5E7EB;border-radius:12px;padding:11px 12px;background:#fff;display:flex;flex-direction:column;gap:4px;min-width:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.radio-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.radio-card{border:1px solid #E5E7EB;border-radius:10px;padding:7px 9px;background:#fff;display:flex;flex-direction:column;gap:1px;min-width:0;box-shadow:0 1px 3px rgba(0,0,0,.05)}
 .radio-card-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.radio-site{font-size:13px;font-weight:700;word-break:break-word}
-.radio-dot{width:10px;height:10px;border-radius:50%;background:#CBD5E1;flex:none}
-.radio-dot.ok{background:#0B6E4F;box-shadow:0 0 0 3px rgba(11,110,79,.15)}
-.radio-dot.bad{background:#C00018;box-shadow:0 0 0 3px rgba(192,0,24,.15)}
+.radio-site{font-size:12px;font-weight:700;word-break:break-word}
+.radio-dot{width:8px;height:8px;border-radius:50%;background:#CBD5E1;flex:none}
+.radio-dot.ok{background:#0B6E4F;box-shadow:0 0 0 2px rgba(11,110,79,.15)}
+.radio-dot.bad{background:#C00018;box-shadow:0 0 0 2px rgba(192,0,24,.15)}
 .radio-dot.ping{background:#FFB800;animation:radioPulse 1s infinite}
 @keyframes radioPulse{0%,100%{opacity:1}50%{opacity:.35}}
-.radio-ne{font-size:11px;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.radio-ip{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;color:#0B3D91;word-break:break-all}
-.radio-type{font-size:11px;color:#374151}
-.radio-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:6px;margin-top:4px;padding-top:7px;border-top:1px dashed #E5E7EB}
-.radio-res{font-size:11px;line-height:1.45;display:flex;flex-direction:column;min-width:0}
+.radio-ne{font-size:10px;line-height:1.3;color:#6B7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.radio-ip{font-family:ui-monospace,Consolas,monospace;font-size:13px;font-weight:700;color:#0B3D91;word-break:break-all}
+.radio-type{font-size:10px;line-height:1.3;color:#374151}
+.radio-foot{display:flex;justify-content:space-between;align-items:flex-end;gap:4px;margin-top:2px;padding-top:5px;border-top:1px dashed #E5E7EB}
+.radio-res{font-size:10px;line-height:1.35;display:flex;flex-direction:column;min-width:0}
 .radio-res-ok{color:#0B6E4F;font-weight:700}
 .radio-res-bad{color:#C00018;font-weight:700}
 .radio-res-ping{color:#92400E;font-weight:700}
 .radio-res-none{color:#6B7280}
-.radio-res-ms{color:#6B7280;font-size:11px}
-.radio-ping-btn{padding:4px 10px;font-size:11px}
+.radio-res-ms{color:#6B7280;font-size:10px}
+.radio-ping-btn{padding:3px 8px;font-size:10px}
 html[data-theme="dark"] .radio-card{background:#1E222B;border-color:#2A3040;box-shadow:none}
 html[data-theme="dark"] .radio-ne,html[data-theme="dark"] .radio-res-ms,html[data-theme="dark"] .radio-res-none{color:#9AA3B2}
 html[data-theme="dark"] .radio-ip{color:#7FB3FF}
