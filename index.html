@@ -332,15 +332,16 @@ html[data-theme="dark"] .rank-podium .pod{background:#1E222B;border-color:#2A304
 html[data-theme="dark"] .rank-table th{background:#1E222B}
 html[data-theme="dark"] .rank-table tr:hover td{background:#262C3A}
 .rank-filter-row{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
-.rank-cluster-strip{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.rank-cluster-total{width:100%;font-size:12px;color:#64748B}
-.rank-cluster-chip{border:1px solid #E5E7EB;background:#fff;border-radius:10px;padding:7px 10px;min-width:130px;flex:1 1 130px;max-width:220px}
+.rank-cluster-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
+.rank-cluster-total{grid-column:1/-1;font-size:12px;color:#64748B}
+.rank-cluster-chip{border:1px solid #E5E7EB;background:#fff;border-radius:10px;padding:7px 10px;min-width:0}
 .rank-cluster-chip b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank-cluster-chip .cnt{font-size:16px;font-weight:900;color:#C00018;line-height:1.2}
 .rank-cluster-chip .cbar{height:5px;background:#E9ECEF;border-radius:999px;overflow:hidden;margin-top:4px}
 .rank-cluster-chip .cbar i{display:block;height:100%;background:linear-gradient(90deg,#E30613,#FF7A00);border-radius:999px}
 html[data-theme="dark"] .rank-cluster-chip{background:#1E222B;border-color:#2A3040}
 html[data-theme="dark"] .rank-cluster-chip .cbar{background:#2A3040}
+@media(max-width:640px){.rank-cluster-strip{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rank-filter-row .rank-search{flex:1;width:auto;margin:0}
 .rank-role-select{flex:none;width:190px;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;font-size:13px;background:#fff;cursor:pointer;font-weight:700}
 .rank-search{width:100%;padding:10px 12px;border:1px solid #E5E7EB;border-radius:10px;font-size:13px;margin:8px 0}
@@ -1192,7 +1193,7 @@ function renderRankCluster(){
   let byId=new Map(); try{ enriched().forEach(d=>byId.set(String(d.id).trim(),d)); }catch(e){}
   let list=[]; try{ list=rankTeamFilteredList(); }catch(e){ list=[]; }
   let seen=new Set(); let counts=new Map();
-  list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); let kab=(d&&d.kab)?String(d.kab).trim():"Tanpa Kabupaten"; counts.set(kab,(counts.get(kab)||0)+1); }); });
+  list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); let kab=(d&&d.kab)?String(d.kab).trim():""; if(!kab) return; counts.set(kab,(counts.get(kab)||0)+1); }); });
   if(!counts.size){ el.innerHTML="<p class='small' style='text-align:center;padding:10px'>Belum ada data mini cluster.</p>"; return; }
   let arr=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id-ID"));
   let max=arr[0][1]||1; let total=[...counts.values()].reduce((a,b)=>a+b,0);
