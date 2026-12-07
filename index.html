@@ -333,7 +333,9 @@ html[data-theme="dark"] .rank-table th{background:#1E222B}
 html[data-theme="dark"] .rank-table tr:hover td{background:#262C3A}
 .rank-filter-row{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
 .rank-cluster-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:10px}
-.rank-cluster-total{grid-column:1/-1;font-size:12px;color:#64748B}
+.rank-cluster-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.rank-cluster-total{font-size:13px;font-weight:800;color:#C00018;background:#FFF5F5;border:1px solid #FECACA;padding:4px 12px;border-radius:999px;white-space:nowrap}
+html[data-theme="dark"] .rank-cluster-total{background:#262C3A;border-color:#3A4356;color:#FCA5A5}
 .rank-cluster-chip{border:1px solid #E5E7EB;background:#fff;border-radius:10px;padding:7px 10px;min-width:0}
 .rank-cluster-chip b{font-size:12px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rank-cluster-chip .cnt{font-size:16px;font-weight:900;color:#C00018;line-height:1.2}
@@ -648,7 +650,7 @@ html[data-theme="dark"] #radioLock input[type="password"]{background:#1E222B;bor
 </div>
 <!-- ================= RANK TEAM ================= -->
 <div class="wrap" id="viewRankTeam" style="display:none">
-<div class="card" id="rankClusterCard"><h3 style="margin:0">MINI CLUSTER</h3><p class="small" style="margin:4px 0 0;color:#64748B">Pembagian site teraudit per kabupaten (mini cluster) — sheet tidak punya kolom Cluster, jadi dikelompokkan per Kabupaten. Mengikuti filter tanggal, nama, dan role Rank Team yang aktif.</p><div id="rankClusterStrip" class="rank-cluster-strip"></div></div>
+<div class="card" id="rankClusterCard"><div class="rank-cluster-head"><h3 style="margin:0">MINI CLUSTER</h3><span class="rank-cluster-total" id="rankClusterTotal"></span></div><p class="small" style="margin:4px 0 0;color:#64748B">Pembagian site teraudit per mini cluster dari kolom Mini Cluster di sheet SITEMAP. Mengikuti filter tanggal, nama, dan role Rank Team yang aktif.</p><div id="rankClusterStrip" class="rank-cluster-strip"></div></div>
 <div class="card"><h2><span class="h-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"/><path d="M12 13v3"/><path d="M10 16h4v4h-4Z"/></svg></span>RANK TEAM</h2><div class="rank-filter-row"><input id="rankSearch" class="rank-search" placeholder="Cari nama auditor…" oninput="renderRankTeam()"><select id="rankRoleFilter" class="rank-role-select" onchange="renderRankTeam()"><option value="">Semua Role</option><option value="__NONE__">Tanpa Role</option></select></div>
 <div id="rankPodium" class="rank-podium"></div>
 <h3 style="margin:14px 0 6px">Grafik (Top 10)</h3>
@@ -1190,16 +1192,19 @@ function showRankDetail(name){
 }
 function renderRankCluster(){
   let el=document.getElementById("rankClusterStrip"); if(!el) return;
+  let totalEl=document.getElementById("rankClusterTotal");
   let byId=new Map(); try{ enriched().forEach(d=>byId.set(String(d.id).trim(),d)); }catch(e){}
   let list=[]; try{ list=rankTeamFilteredList(); }catch(e){ list=[]; }
-  let seen=new Set(); let counts=new Map();
-  list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); let kab=(d&&d.kab)?String(d.kab).trim():""; if(!kab) return; counts.set(kab,(counts.get(kab)||0)+1); }); });
-  if(!counts.size){ el.innerHTML="<p class='small' style='text-align:center;padding:10px'>Belum ada data mini cluster.</p>"; return; }
+  let seen=new Set(); let counts=new Map(); let countsKab=new Map();
+  list.forEach(e=>{ (e.sites||[]).forEach(sid=>{ let k=String(sid).trim(); if(!k||seen.has(k)) return; seen.add(k); let d=byId.get(k); if(!d) return; let mc=(d.mc)?String(d.mc).trim():""; if(mc) counts.set(mc,(counts.get(mc)||0)+1); let kab=(d.kab)?String(d.kab).trim():""; if(kab) countsKab.set(kab,(countsKab.get(kab)||0)+1); }); });
+  if(!counts.size) counts=countsKab;
+  if(!counts.size){ el.innerHTML="<p class='small' style='text-align:center;padding:10px'>Belum ada data mini cluster.</p>"; if(totalEl) totalEl.textContent=""; return; }
   let arr=[...counts.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0],"id-ID"));
   let max=arr[0][1]||1; let total=[...counts.values()].reduce((a,b)=>a+b,0);
-  el.innerHTML="<div class='rank-cluster-total'>Total <b>"+total+"</b> site teraudit di <b>"+arr.length+"</b> mini cluster</div>"+arr.map(pair=>{
-    let kab=pair[0], c=pair[1]; let w=Math.round(c/max*100);
-    let esc=String(kab).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  if(totalEl) totalEl.textContent=total+" site teraudit • "+arr.length+" mini cluster";
+  el.innerHTML=arr.map(pair=>{
+    let mc=pair[0], c=pair[1]; let w=Math.round(c/max*100);
+    let esc=String(mc).replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
     return "<div class='rank-cluster-chip'><b title='"+esc+"'>"+esc+"</b><div class='cnt'>"+c+" site</div><div class='cbar'><i style='width:"+w+"%'></i></div></div>";
   }).join("");
 }
@@ -2445,7 +2450,17 @@ function clearPowerSite(){
   setPowerExample(0);
   let info=document.getElementById("pcSiteInfo"); if(info) info.textContent="Pencarian dikosongkan — kembali ke Default. Ketik Site ID atau Site Name lagi untuk isi dari data detail power site.";
 }
-function enriched(){let motiSet=new Set(MOTI.map(m=>m.id));let bbtMap=new Map(BBT.map(b=>[b.id,b]));return SITELIST.map(s=>{let b=bbtMap.get(s.id);let _pic=PIC_BY_ID[s.id]||{te:[],mbp:[],all:[]};return{id:s.id,name:s.name,cls:s.cls,kab:s.kab,bcp:normBCP(s.bcp||s.bcpRaw||""),bcpRaw:s.bcpRaw||s.bcp||"",audit:motiSet.has(s.id),b1:b?b.b1:"Belum Ada Data BBT",b2:b?b.b2:"Belum Ada Data BBT",b1jam:b?b.b1jam:0,b2jam:b?b.b2jam:0,te:_pic.te||[],mbp:_pic.mbp||[],picAll:_pic.all||[]}})}
+function miniClusterOf(id){
+  let key=String(id||"").trim(); if(!key) return "";
+  let row=(RAW.SITEMAP&&RAW.SITEMAP[key])||(RAW.SITELIST&&RAW.SITELIST[key])||null;
+  if(!row) return "";
+  for(let h of Object.keys(row)){
+    let n=String(h||"").toLowerCase().replace(/[^a-z0-9]/g,"");
+    if(n==="minicluster"||n==="mc"||n.includes("minicluster")){ let v=String(row[h]||"").trim(); if(v) return v; }
+  }
+  return "";
+}
+function enriched(){let motiSet=new Set(MOTI.map(m=>m.id));let bbtMap=new Map(BBT.map(b=>[b.id,b]));return SITELIST.map(s=>{let b=bbtMap.get(s.id);let _pic=PIC_BY_ID[s.id]||{te:[],mbp:[],all:[]};return{id:s.id,name:s.name,cls:s.cls,kab:s.kab,mc:miniClusterOf(s.id),bcp:normBCP(s.bcp||s.bcpRaw||""),bcpRaw:s.bcpRaw||s.bcp||"",audit:motiSet.has(s.id),b1:b?b.b1:"Belum Ada Data BBT",b2:b?b.b2:"Belum Ada Data BBT",b1jam:b?b.b1jam:0,b2jam:b?b.b2jam:0,te:_pic.te||[],mbp:_pic.mbp||[],picAll:_pic.all||[]}})}
 function filtered(){let q=qSearch.value.toLowerCase();return enriched().filter(d=>(!auditFilter||(auditFilter==="audit"?d.audit:!d.audit))&&(!selCls.size||selCls.has(d.cls))&&(!selKab.size||selKab.has(d.kab))&&(!selB1.size||selB1.has(d.b1))&&(!selB2.size||selB2.has(d.b2))&&(!selBCP.size||selBCP.has(d.bcp))&&(!selGenset.size||selGenset.has(gensetAdaOf(d.id)))&&(!selTE.size||(d.te||[]).some(p=>selTE.has(p)))&&(!selMBP.size||(d.mbp||[]).some(p=>selMBP.has(p)))&&(!q||d.id.toLowerCase().includes(q)||d.name.toLowerCase().includes(q)))}
 function counts(list,key){let o={"Belum Ada Data BBT":0};CATS.forEach(c=>o[c]=0);list.forEach(d=>{if(d.audit)o[d[key]]=(o[d[key]]||0)+1});return o}
 let auditFilter=null;
